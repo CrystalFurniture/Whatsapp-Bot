@@ -16,10 +16,12 @@ Quantities are rounded to whole numbers, the same way the report displays them.
 
 ## Run
 
-Uses PHP 8.3 at `C:\php83`. It is kept separate from XAMPP and from the ERP's own PHP.
+Needs PHP 8.2 or newer. `.\bot.bat` and the start/run scripts find it through `services\php.bat`: first the path in
+`config\php_path.txt` (optional, one line with the full path of php.exe), then `C:\php83`, `C:\php82`, `C:\php`,
+`C:\xampp\php`, then php.exe on the PATH. Run every PHP command through `.\bot.bat` (as below).
 
 ```
-C:\php83\php.exe enquiry.php "CS-156 (ST-152), MD-211, FN2243926"
+.\bot.bat enquiry.php "CS-156 (ST-152), MD-211, FN2243926"
 start_local.bat        → http://127.0.0.1:8095 (only this computer can open it)
 ```
 
@@ -46,9 +48,9 @@ start_local.bat        → http://127.0.0.1:8095 (only this computer can open it
 ## Tests
 
 ```
-C:\php83\php.exe tests\cases.php    offline: matching, quantity rules, reply layout, error handling
-C:\php83\php.exe tests\live.php     dev database: account permissions, writes refused, speed (10 models < 3 s)
-C:\php83\php.exe tests\parity.php   every model compared with ItemWiseStock.php's own calculation (takes about 30 s)
+.\bot.bat tests\cases.php    offline: matching, quantity rules, reply layout, error handling
+.\bot.bat tests\live.php     dev database: account permissions, writes refused, speed (10 models < 3 s)
+.\bot.bat tests\parity.php   every model compared with ItemWiseStock.php's own calculation (takes about 30 s)
 ```
 
 `parity.php` runs the report's own query code using the ERP's database settings, in a read-only session.
@@ -68,8 +70,8 @@ Meta ──HTTPS──► tunnel ──► start_webhook.bat (127.0.0.1:8096, se
   `send_enabled => false` is a dry run: replies are only recorded. `bot_enabled => false` stops replies.
 - **Who can ask:** only registered numbers get stock.
   ```
-  C:\php83\php.exe -d extension=pdo_sqlite bin\senders.php add 9876543210 "Sharma Furniture" dealer
-  C:\php83\php.exe -d extension=pdo_sqlite bin\senders.php list | disable <mobile> | enable <mobile>
+  .\bot.bat bin\senders.php add 9876543210 "Sharma Furniture" dealer
+  .\bot.bat bin\senders.php list | disable <mobile> | enable <mobile>
   ```
   Any other number gets "not registered", at most once a day, and never sees stock.
 - **What the bot replies to:**
@@ -86,12 +88,13 @@ Meta ──HTTPS──► tunnel ──► start_webhook.bat (127.0.0.1:8096, se
   - A database failure gets "temporarily unavailable". It is never shown as 0.
 - **Local testing without Meta:** start both .bat files, then
   ```
-  C:\php83\php.exe tools\simulate.php --verify
-  C:\php83\php.exe tools\simulate.php 9000000001 "CS-156 hai kya?"   (add the number first)
+  .\bot.bat tools\simulate.php --verify
+  .\bot.bat tools\simulate.php 9000000001 "CS-156 hai kya?"   (add the number first)
   ```
-  `C:\php83\php.exe -d extension=pdo_sqlite tests\whatsapp.php` runs the offline tests.
+  `.\bot.bat tests\whatsapp.php` runs the offline tests.
 
-SQLite is loaded with `-d extension=pdo_sqlite` when PHP starts; `C:\php83\php.ini` is not changed.
+The extensions the bot needs (mysqli, curl, openssl, mbstring, pdo_sqlite) that the PHP found does not load already
+are loaded with `-d` options when the bot starts; no php.ini is changed.
 
 ## Running permanently (Windows scheduled tasks)
 

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 // Read-only check of config/whatsapp.php against Meta. Sends no messages, changes nothing, prints no secrets.
-//   C:\php83\php.exe tools\check_meta.php
+//   .\bot.bat tools\check_meta.php
 
 require __DIR__ . '/../src/bootstrap.php';
 if (function_exists('sapi_windows_cp_set')) {
@@ -21,10 +21,8 @@ function graph_get(array $cfg, string $path, array $query): array
 {
     $url = 'https://graph.facebook.com/' . $cfg['api_version'] . '/' . $path . '?' . http_build_query($query);
     $ch = curl_init($url);
-    $opts = [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_TIMEOUT => 20];
-    if (!empty($cfg['ca_file'])) {
-        $opts[CURLOPT_CAINFO] = $cfg['ca_file'];
-    }
+    $opts = [CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_TIMEOUT => 20]
+        + CloudApiClient::tlsOptions((string) ($cfg['ca_file'] ?? ''));
     curl_setopt_array($ch, $opts);
     $raw = curl_exec($ch);
     $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);

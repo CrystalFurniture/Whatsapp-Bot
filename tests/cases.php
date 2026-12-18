@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 // Offline tests: matching rules, quantity rules, reply format and failure handling. No database needed.
-// Run: C:\php83\php.exe tests\cases.php
+// Run: .\bot.bat tests\cases.php
 
 require __DIR__ . '/lib.php';
 

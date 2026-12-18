@@ -18,6 +18,20 @@ final class CloudApiClient implements MessageSender
     {
     }
 
+    /**
+     * curl options for verifying Meta's HTTPS certificate. With no ca_file set, Windows' own certificate store is
+     * used, so HTTPS works on any PHP install, whether or not its php.ini names a CA bundle (a fresh PHP has none,
+     * and a copied php.ini may name a file that is not on this PC). ca_file, when set, is used as well.
+     */
+    public static function tlsOptions(string $caFile): array
+    {
+        $opts = defined('CURLSSLOPT_NATIVE_CA') ? [CURLOPT_SSL_OPTIONS => CURLSSLOPT_NATIVE_CA] : [];
+        if ($caFile !== '') {
+            $opts[CURLOPT_CAINFO] = $caFile;
+        }
+        return $opts;
+    }
+
     public function sendText(string $to, string $body, ?string $replyToWamid = null, array $buttons = [], string $footer = ''): array
     {
         $payload = ['messaging_product' => 'whatsapp', 'recipient_type' => 'individual', 'to' => $to];
@@ -49,10 +63,7 @@ final class CloudApiClient implements MessageSender
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_CONNECTTIMEOUT => 10,
             CURLOPT_TIMEOUT => 30,
-        ];
-        if (!empty($this->cfg['ca_file'])) {
-            $opts[CURLOPT_CAINFO] = $this->cfg['ca_file'];
-        }
+        ] + self::tlsOptions((string) ($this->cfg['ca_file'] ?? ''));
         curl_setopt_array($ch, $opts);
         $raw = curl_exec($ch);
         $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);

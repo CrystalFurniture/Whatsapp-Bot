@@ -4,7 +4,7 @@ declare(strict_types=1);
 // Compares the bot's Net Available with the ERP's own ItemWiseStock.php calculation for every finished-goods model.
 // The report side runs the report's query code (sections 0-3 of ItemWiseStock.php, SELECTs only) through the
 // ERP's own database settings, in a READ ONLY session. Development use only.
-// Run: C:\php83\php.exe tests\parity.php
+// Run: .\bot.bat tests\parity.php
 
 require __DIR__ . '/lib.php';
 

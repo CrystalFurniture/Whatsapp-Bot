@@ -4,3 +4,4 @@ config/ngrok-bot.yml
 data/
 logs/
 tools/ngrok/
+config/php_path.txt

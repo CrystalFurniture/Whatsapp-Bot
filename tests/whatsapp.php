@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 // Offline tests for the WhatsApp side. No database, no Meta, nothing sent.
-// Run: C:\php83\php.exe -d extension=pdo_sqlite tests\whatsapp.php
+// Run: .\bot.bat tests\whatsapp.php
 
 require __DIR__ . '/lib.php';
 
@@ -221,6 +221,12 @@ check('disabled number treated as not registered', str_contains($sender->sent[0]
 
 // ---------- sending, retries, statuses ----------
 echo "\nSending\n";
+if (extension_loaded('curl')) {
+    $tls = CloudApiClient::tlsOptions('');
+    check('HTTPS to Meta uses Windows\' certificate store when no ca_file is set (fresh PHP has no CA bundle)',
+        defined('CURLSSLOPT_NATIVE_CA') && ($tls[CURLOPT_SSL_OPTIONS] ?? 0) === CURLSSLOPT_NATIVE_CA && !isset($tls[CURLOPT_CAINFO]));
+    check('a ca_file that is set is used too', (CloudApiClient::tlsOptions('C:\\ca.pem')[CURLOPT_CAINFO] ?? '') === 'C:\\ca.pem');
+}
 [$store, $sender, $ans, $proc] = freshSetup($catalog, $net, $cfg);
 $id = $store->queueOutbound('wamid.Q', '919000000001', 'stock', 'hello', $now);
 $sender->results = [['ok' => false, 'wamid' => '', 'retryable' => true, 'error' => '429 rate limited']];

@@ -2,7 +2,7 @@
 #   powershell -ExecutionPolicy Bypass -File services\check_pc.ps1
 
 $root = Split-Path $PSScriptRoot -Parent
-$php = 'C:\php83\php.exe'
+$bot = Join-Path $root 'bot.bat'   # runs PHP 8.2+ as found by services\php.bat, with the extensions the bot needs
 $problems = 0
 function Show($ok, $text, $fix = '') {
     Write-Host ('  {0,-7} {1}' -f ($(if ($ok) { 'OK' } else { 'PROBLEM' })), $text)
@@ -14,22 +14,20 @@ function Show($ok, $text, $fix = '') {
 
 Write-Host "Bot folder: $root`n"
 
-# 1. PHP
-$phpOk = Test-Path $php
-Show $phpOk "PHP at $php" 'copy the whole C:\php83 folder from the old PC'
+# 1. PHP (8.2 or newer: C:\php83, C:\php82, C:\php, C:\xampp\php, the PATH, or the path in config\php_path.txt)
 $checks = @{}
-if ($phpOk) {
-    Push-Location $root
-    $out = & $php -d extension=pdo_sqlite tools\check_pc.php 2>&1
-    $phpExit = $LASTEXITCODE
-    Pop-Location
-    foreach ($line in $out) { $p = "$line".Split('|', 2); if ($p.Count -eq 2) { $checks[$p[0]] = $p[1] } }
-    if ($phpExit -ne 0 -or -not $checks.ContainsKey('php')) {
-        Show $false 'PHP runs' 'install the Microsoft Visual C++ 2015-2022 Redistributable (x64), then check again'
-    } else {
-        Show $true "PHP runs (version $($checks['php']))"
-        Show ($checks['ext'] -eq '') 'PHP extensions mysqli, curl, openssl, mbstring, pdo_sqlite' "missing: $($checks['ext']) (copy php.ini from the old PC's C:\php83)"
-    }
+Push-Location $root
+$out = & cmd.exe /c "`"$bot`" tools\check_pc.php" 2>&1
+Pop-Location
+foreach ($line in $out) { $p = "$line".Split('|', 2); if ($p.Count -eq 2) { $checks[$p[0]] = $p[1] } }
+$phpOk = $checks.ContainsKey('php')
+if (-not $phpOk) {
+    Show $false 'PHP 8.2 or newer' ("not found or does not start: $(($out | Select-Object -First 2) -join ' ')".Trim() +
+        "`n             Install PHP 8.2+ (or copy C:\php83 from the old PC), or put the full path of php.exe in config\php_path.txt." +
+        "`n             If php.exe is there but does not start: install the Microsoft Visual C++ 2015-2022 Redistributable (x64).")
+} else {
+    Show $true "PHP $($checks['php']) at $($checks['bin'])"
+    Show ($checks['ext'] -eq '') 'PHP extensions mysqli, curl, openssl, mbstring, pdo_sqlite' "missing: $($checks['ext']) (their .dll files are not in this PHP's ext folder)"
 }
 
 # 2. Files that are not in git (copied by hand)
@@ -68,7 +66,7 @@ Show (-not $busy) 'port 8096 free' 'something already listens on 8096: stop it (
 if ($phpOk) {
     Write-Host "`nMeta (WhatsApp) settings:"
     Push-Location $root
-    & $php tools\check_meta.php 2>&1 | ForEach-Object { "  $_" }
+    & cmd.exe /c "`"$bot`" tools\check_meta.php" 2>&1 | ForEach-Object { "  $_" }
     Pop-Location
 }
 

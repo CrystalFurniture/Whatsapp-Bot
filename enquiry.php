@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Usage:  C:\php83\php.exe enquiry.php "CS-156 (ST-152), MD-211"
+// Usage:  .\bot.bat enquiry.php "CS-156 (ST-152), MD-211"
 //         (no argument: reads the models from standard input)
 
 require __DIR__ . '/src/bootstrap.php';

@@ -10,7 +10,7 @@ final class Replies
         'menu_footer' => 'Crystal Furnitech · Stock Assistant',
         'ask_model' => "Please type the model number.\nExample: *CS-156* or *CS-156 (ST-152)*",
         'ask_models' => "Please type up to 10 model numbers, separated by commas.\nExample: *CS-156, MD-211, CT-01*",
-        'support' => "For help, please contact the Crystal Furnitech office.",
+        'support' => "For help, please contact the Crystal Furnitech office:\n📞 +91 88058 80505",
         'non_text' => 'Please send model numbers as a text message, separated by commas.',
         'unregistered' => 'Sorry, this number is not registered for stock enquiries. Please contact Crystal Furnitech to get access.',
         'rate_limited' => 'You are sending messages too quickly. Please wait a minute and try again.',

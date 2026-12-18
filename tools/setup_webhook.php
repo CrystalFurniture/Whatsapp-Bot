@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 // Points the Meta app's WhatsApp webhook at the bot and connects the configured number's WhatsApp Business
 // Account to the app. Use again whenever the public address changes. Prints no secrets.
-//   C:\php83\php.exe tools\setup_webhook.php https://your-address.example/
+//   .\bot.bat tools\setup_webhook.php https://your-address.example/
 
 require __DIR__ . '/../src/bootstrap.php';
 
@@ -17,7 +17,9 @@ $base = 'https://graph.facebook.com/' . $cfg['api_version'] . '/';
 function graph(string $method, string $url, array $params): array
 {
     $ch = curl_init($method === 'GET' ? $url . '?' . http_build_query($params) : $url);
-    $opts = [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 40, CURLOPT_CONNECTTIMEOUT => 10];
+    global $cfg;
+    $opts = [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 40, CURLOPT_CONNECTTIMEOUT => 10]
+        + CloudApiClient::tlsOptions((string) ($cfg['ca_file'] ?? ''));
     if ($method === 'POST') {
         $opts[CURLOPT_POST] = true;
         $opts[CURLOPT_POSTFIELDS] = http_build_query($params);

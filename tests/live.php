@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 // Checks against the development database, as the read-only account in config/db.php.
-// Run: C:\php83\php.exe tests\live.php
+// Run: .\bot.bat tests\live.php
 
 require __DIR__ . '/lib.php';
 
